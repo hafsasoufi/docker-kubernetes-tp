@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docker-kubernetes-tp
+  labels:
+    app: docker-kubernetes-tp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: docker-kubernetes-tp
+  template:
+    metadata:
+      labels:
+        app: docker-kubernetes-tp
+    spec:
+      containers:
+        - name: app
+          image: docker-kubernetes-tp:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
